@@ -80,15 +80,3 @@ export async function actualizarParcial(recurso, id, cambios) {
   });
   return procesarRespuesta(respuesta);
 }
-
-/**
- * Elimina un registro existente (DELETE /recurso/id).
- * @param {string} recurso
- * @param {string|number} id
- */
-export async function eliminarRecurso(recurso, id) {
-  const respuesta = await fetch(`${URL_BASE}/${recurso}/${id}`, {
-    method: "DELETE",
-  });
-  return procesarRespuesta(respuesta);
-}

@@ -11,7 +11,6 @@ import {
   obtenerPorId,
   crearRecurso,
   actualizarParcial,
-  eliminarRecurso,
 } from "./api.js";
 
 // Referencias a elementos del DOM
@@ -49,6 +48,18 @@ function mostrarAlerta(tipo, codigo, mensaje) {
   zonaAlerta.className = `alerta ${tipo}`;
   alertaCodigo.textContent = codigo;
   alertaMensaje.textContent = mensaje;
+}
+
+function escaparHTML(valor) {
+  const entidades = {
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  };
+
+  return String(valor ?? "").replace(/[&<>"']/g, (caracter) => entidades[caracter]);
 }
 
 /**
@@ -140,26 +151,20 @@ function renderizarAprendices(aprendices) {
       const claseBadge = esActivo ? "badge-activo" : "badge-inactivo";
       return `
         <tr>
-          <td>${aprendiz.documento}</td>
-          <td>${aprendiz.nombres} ${aprendiz.apellidos}</td>
-          <td>${aprendiz.ciudad}</td>
-          <td><span class="badge ${claseBadge}">${aprendiz.estado}</span></td>
+          <td>${escaparHTML(aprendiz.documento)}</td>
+          <td>${escaparHTML(aprendiz.nombres)} ${escaparHTML(aprendiz.apellidos)}</td>
+          <td>${escaparHTML(aprendiz.ciudad)}</td>
+          <td><span class="badge ${claseBadge}">${escaparHTML(aprendiz.estado)}</span></td>
           <td class="acciones-celda">
-            <button
-              type="button"
-              class="btn btn-estado"
-              data-accion="estado"
-              data-id="${aprendiz.id}"
-              data-estado="${aprendiz.estado}">
-              Cambiar a ${esActivo ? "Inactivo" : "Activo"}
-            </button>
-            <button
-              type="button"
-              class="btn btn-eliminar"
-              data-accion="eliminar"
-              data-id="${aprendiz.id}">
-              Eliminar
-            </button>
+            ${esActivo
+              ? `<button
+                  type="button"
+                  class="btn btn-estado"
+                  data-accion="desactivar"
+                  data-id="${escaparHTML(aprendiz.id)}">
+                  Desactivar
+                </button>`
+              : ""}
           </td>
         </tr>
       `;
@@ -172,10 +177,10 @@ function renderizarProgramas(programas) {
     .map(
       (prog) => `
       <tr>
-        <td><strong>${prog.codigo}</strong></td>
-        <td>${prog.nombre}</td>
-        <td>${prog.nivel}</td>
-        <td>${prog.duracion} meses</td>
+        <td><strong>${escaparHTML(prog.codigo)}</strong></td>
+        <td>${escaparHTML(prog.nombre)}</td>
+        <td>${escaparHTML(prog.nivel)}</td>
+        <td>${escaparHTML(prog.duracion)} meses</td>
       </tr>
     `
     )
@@ -194,10 +199,10 @@ function renderizarCursos(cursos, instructores) {
 
       return `
         <tr>
-          <td><strong>${curso.nombre}</strong></td>
-          <td>${curso.descripcion}</td>
-          <td>${curso.horas} horas</td>
-          <td>${nombreInstructor}</td>
+          <td><strong>${escaparHTML(curso.nombre)}</strong></td>
+          <td>${escaparHTML(curso.descripcion)}</td>
+          <td>${escaparHTML(curso.horas)} horas</td>
+          <td>${escaparHTML(nombreInstructor)}</td>
         </tr>
       `;
     })
@@ -205,22 +210,27 @@ function renderizarCursos(cursos, instructores) {
 }
 
 function llenarSelectsMatricula(aprendices, cursos) {
-  // Opciones de aprendices
+  const aprendicesActivos = aprendices.filter(
+    (aprendiz) => aprendiz.estado === "Activo"
+  );
+
   selectAprendiz.innerHTML =
-    '<option value="">Seleccione un aprendiz...</option>' +
-    aprendices
+    `<option value="">${aprendicesActivos.length
+      ? "Seleccione un aprendiz..."
+      : "No hay aprendices activos disponibles."}</option>` +
+    aprendicesActivos
       .map(
-        (a) =>
-          `<option value="${a.id}">${a.documento} - ${a.nombres} ${a.apellidos} (${a.estado})</option>`
+        (aprendiz) =>
+          `<option value="${escaparHTML(aprendiz.id)}">${escaparHTML(aprendiz.documento)} - ${escaparHTML(aprendiz.nombres)} ${escaparHTML(aprendiz.apellidos)}</option>`
       )
       .join("");
 
-  // Opciones de cursos
   selectCurso.innerHTML =
     '<option value="">Seleccione un curso...</option>' +
     cursos
       .map(
-        (c) => `<option value="${c.id}">${c.nombre} (${c.horas} h)</option>`
+        (curso) =>
+          `<option value="${escaparHTML(curso.id)}">${escaparHTML(curso.nombre)} (${escaparHTML(curso.horas)} h)</option>`
       )
       .join("");
 }
@@ -241,11 +251,13 @@ function renderizarMatriculas(matriculas, aprendices, cursos) {
 
       return `
         <tr>
-          <td>${mat.id}</td>
-          <td>${aprendiz ? `${aprendiz.nombres} ${aprendiz.apellidos}` : "Aprendiz eliminado"}</td>
-          <td>${curso ? curso.nombre : "Curso no encontrado"}</td>
-          <td>${mat.fechaMatricula}</td>
-          <td>${mat.estado}</td>
+          <td>${escaparHTML(mat.id)}</td>
+          <td>${aprendiz
+            ? `${escaparHTML(aprendiz.nombres)} ${escaparHTML(aprendiz.apellidos)}`
+            : "Aprendiz no encontrado"}</td>
+          <td>${escaparHTML(curso ? curso.nombre : "Curso no encontrado")}</td>
+          <td>${escaparHTML(mat.fechaMatricula)}</td>
+          <td>${escaparHTML(mat.estado)}</td>
         </tr>
       `;
     })
@@ -276,11 +288,13 @@ function renderizarCalificaciones(calificaciones, matriculas, aprendices, cursos
 
       return `
         <tr class="${esNotaBaja ? "nota-baja" : ""}">
-          <td>${aprendiz ? `${aprendiz.nombres} ${aprendiz.apellidos}` : "No disponible"}</td>
-          <td>${curso ? curso.nombre : "No disponible"}</td>
+          <td>${aprendiz
+            ? `${escaparHTML(aprendiz.nombres)} ${escaparHTML(aprendiz.apellidos)}`
+            : "No disponible"}</td>
+          <td>${escaparHTML(curso ? curso.nombre : "No disponible")}</td>
           <td class="${esNotaBaja ? "valor-nota-baja" : ""}">${Number(cal.nota).toFixed(1)}</td>
-          <td>${cal.observacion}</td>
-          <td>${cal.fecha}</td>
+          <td>${escaparHTML(cal.observacion)}</td>
+          <td>${escaparHTML(cal.fecha)}</td>
         </tr>
       `;
     })
@@ -288,7 +302,7 @@ function renderizarCalificaciones(calificaciones, matriculas, aprendices, cursos
 }
 
 /* --------------------------------------------------------------------------
-   Eventos de usuario (POST, PATCH, DELETE y prueba 404)
+   Eventos de usuario (POST, PATCH y prueba 404)
    -------------------------------------------------------------------------- */
 
 // 1. Registrar nuevo aprendiz (POST) validando documento duplicado
@@ -353,7 +367,7 @@ formAprendiz.addEventListener("submit", async (evento) => {
   }
 });
 
-// 2. Acciones por fila en la tabla de aprendices: Cambiar estado (PATCH) y Eliminar (DELETE)
+// 2. Desactivar aprendices mediante PATCH; no se permite su eliminación
 tbodyAprendices.addEventListener("click", async (evento) => {
   const boton = evento.target.closest("button");
   if (!boton) return;
@@ -361,13 +375,10 @@ tbodyAprendices.addEventListener("click", async (evento) => {
   const accion = boton.dataset.accion;
   const id = boton.dataset.id;
 
-  if (accion === "estado") {
-    const estadoActual = boton.dataset.estado;
-    const nuevoEstado = estadoActual === "Activo" ? "Inactivo" : "Activo";
-
+  if (accion === "desactivar") {
     try {
       const respuesta = await actualizarParcial("aprendices", id, {
-        estado: nuevoEstado,
+        estado: "Inactivo",
       });
 
       if (respuesta.ok) {
@@ -375,7 +386,7 @@ tbodyAprendices.addEventListener("click", async (evento) => {
         mostrarAlerta(
           "exito",
           `${respuesta.status} OK`,
-          `Estado del aprendiz actualizado a "${nuevoEstado}".`
+          'El aprendiz fue desactivado correctamente.'
         );
       } else {
         mostrarAlerta(
@@ -386,34 +397,6 @@ tbodyAprendices.addEventListener("click", async (evento) => {
       }
     } catch (error) {
       mostrarAlerta("error", "Error de red", "Falló la petición PATCH.");
-      console.error(error);
-    }
-  }
-
-  if (accion === "eliminar") {
-    const confirmado = confirm(
-      "¿Estás seguro de que deseas eliminar este aprendiz? Esta acción se guardará en db.json."
-    );
-    if (!confirmado) return;
-
-    try {
-      const respuesta = await eliminarRecurso("aprendices", id);
-      if (respuesta.ok) {
-        await cargarTodo();
-        mostrarAlerta(
-          "exito",
-          `${respuesta.status} OK`,
-          "Aprendiz eliminado correctamente del servidor."
-        );
-      } else {
-        mostrarAlerta(
-          "error",
-          `${respuesta.status} ${respuesta.statusText}`,
-          "No se pudo eliminar el aprendiz."
-        );
-      }
-    } catch (error) {
-      mostrarAlerta("error", "Error de red", "Falló la petición DELETE.");
       console.error(error);
     }
   }
@@ -431,6 +414,18 @@ formMatricula.addEventListener("submit", async (evento) => {
       "advertencia",
       "Validación",
       "Debes seleccionar un aprendiz y un curso."
+    );
+    return;
+  }
+
+  const aprendizSeleccionado = cacheAprendices.find(
+    (aprendiz) => String(aprendiz.id) === String(aprendizIdRaw)
+  );
+  if (!aprendizSeleccionado || aprendizSeleccionado.estado !== "Activo") {
+    mostrarAlerta(
+      "advertencia",
+      "Validación",
+      "Solo se pueden matricular aprendices activos."
     );
     return;
   }

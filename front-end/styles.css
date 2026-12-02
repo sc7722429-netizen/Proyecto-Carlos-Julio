@@ -232,13 +232,6 @@ body {
   font-size: 0.8rem;
 }
 
-.btn-eliminar {
-  background-color: #dc2626;
-  color: #ffffff;
-  padding: 0.35rem 0.65rem;
-  font-size: 0.8rem;
-}
-
 /* Tablas */
 .grid-dos-columnas {
   display: grid;
