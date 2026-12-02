@@ -1,271 +1,97 @@
-# Guía de Peticiones HTTP, RESTful, Fetch y Axios
+# Sistema de Gestión Académica - Cliente Web REST
 
-Este documento explica los conceptos fundamentales de las peticiones web (**HTTP**, **API RESTful**, **Fetch** y **Axios**), sus características principales, cómo funciona cada parte de este proyecto y ejemplos prácticos de **GET**, **POST** y **PUT**.
+Aplicación web desarrollada en la **Capa de Cliente (Frontend)** con **HTML, CSS y JavaScript puro (ES Modules)** que consume una API REST local simulada con **`json-server`**, aplicando estricta **separación de capas** y manejo de peticiones HTTP y códigos de estado.
 
----
-
-## 1. ¿Qué es HTTP?
-
-**HTTP** (*Hypertext Transfer Protocol*) es el protocolo de comunicación que permite transferir información entre un **cliente** (navegador, app móvil, Postman) y un **servidor**.
-
-### Características principales de HTTP
-- **Cliente-Servidor:** El cliente envía una petición (*Request*) y el servidor devuelve una respuesta (*Response*).
-- **Sin estado (*Stateless*):** Cada petición es independiente; el servidor no recuerda peticiones anteriores a menos que se usen tokens, cookies o sesiones.
-- **Estructura de una petición:**
-  - **Método:** Qué acción se quiere realizar (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`).
-  - **URL / Endpoint:** Dirección del recurso (ej. `http://localhost:3000/aprendices`).
-  - **Headers (Cabeceras):** Metadatos como `Content-Type: application/json` o `Authorization`.
-  - **Body (Cuerpo):** Datos enviados al servidor (usado en `POST`, `PUT`, `PATCH`).
-- **Códigos de estado (*Status Codes*):**
-  - `200 OK`: Petición exitosa.
-  - `201 Created`: Recurso creado correctamente.
-  - `400 Bad Request`: Error en los datos enviados por el cliente.
-  - `404 Not Found`: Recurso no encontrado.
-  - `500 Internal Server Error`: Error interno del servidor.
+**Autor:** Santiago Castro Cerón
 
 ---
 
-## 2. ¿Qué es HTTP RESTful (API REST)?
+## 1. Objetivo del Proyecto
 
-**REST** (*Representational State Transfer*) es un estilo de arquitectura para diseñar servicios web sobre HTTP. Una API es **RESTful** cuando sigue sus principios.
-
-### Características de una API RESTful
-- **Orientada a recursos:** Todo se representa como un recurso accesible mediante una URL (ej. `/aprendices`, `/programas`).
-- **Uso semántico de métodos HTTP (CRUD):**
-  - `GET /aprendices` → Obtener lista de aprendices (Leer).
-  - `GET /aprendices/1` → Obtener un aprendiz específico.
-  - `POST /aprendices` → Crear un nuevo aprendiz (Crear).
-  - `PUT /aprendices/1` → Reemplazar/actualizar completamente un aprendiz (Actualizar).
-  - `PATCH /aprendices/1` → Actualizar parcialmente un aprendiz.
-  - `DELETE /aprendices/1` → Eliminar un aprendiz (Eliminar).
-- **Formato estándar:** Normalmente intercambia datos en **JSON**.
-- **Interfaz uniforme:** URLs predecibles y respuestas consistentes con códigos HTTP adecuados.
+Construir una interfaz web desacoplada para la gestión académica que se comunique con una base de datos local en formato JSON (`db.json`) mediante peticiones `fetch` (`GET`, `POST`, `PATCH`, `DELETE`), mostrando retroalimentación visual según los códigos de respuesta HTTP (`200 OK`, `201 Created`, `404 Not Found`) y garantizando la persistencia de los cambios en el servidor.
 
 ---
 
-## 3. Fetch API
+## 2. Arquitectura y Separación de Capas
 
-**Fetch** es la API nativa de JavaScript (integrada en navegadores modernos y Node.js 18+) para realizar peticiones HTTP de forma asíncrona usando **Promesas**.
+El proyecto está organizado separando claramente cada responsabilidad para evitar código espagueti:
 
-### Características de Fetch
-- **Nativa:** No requiere instalar librerías externas.
-- **Basada en Promesas:** Funciona con `.then()/.catch()` o `async/await`.
-- **Conversión manual a JSON:** Requiere llamar a `response.json()` para leer el cuerpo de la respuesta.
-- **Manejo de errores HTTP:** `fetch()` solo rechaza la promesa si hay un error de red; si el servidor responde `404` o `500`, la promesa se resuelve y debes verificar `if (!response.ok)`.
-
----
-
-## 4. Axios
-
-**Axios** es una librería externa muy popular basada en Promesas para hacer peticiones HTTP tanto en el navegador como en Node.js.
-
-### Características de Axios
-- **Transformación automática:** Convierte automáticamente las respuestas JSON (no necesitas `res.json()`, los datos vienen directo en `response.data`).
-- **Manejo de errores:** Rechaza automáticamente la promesa si el código de estado HTTP es `4xx` o `5xx`.
-- **Interceptores:** Permite interceptar peticiones o respuestas globalmente (ideal para agregar tokens de autenticación o manejar errores globales).
-- **Configuración sencilla:** Soporta `baseURL`, `timeout` y cancelación de peticiones de forma directa.
+```text
+proyecto/
+├── db.json                 # Capa de persistencia (6 colecciones en JSON)
+├── package.json            # Configuración de dependencias (json-server ^1.0.0-beta.15)
+├── package-lock.json       # Registro exacto de dependencias
+├── README.md               # Documentación del proyecto
+└── front-end/
+    ├── index.html          # Capa de Vista: estructura semántica HTML5
+    ├── styles.css          # Capa de Presentación: estilos, tablas, badges y alertas
+    ├── api.js              # Capa de Servicios: módulo dedicado exclusivamente a fetch()
+    └── app.js              # Capa de Lógica de Interfaz: manejo del DOM, eventos y validaciones
+```
 
 ---
 
-## 5. ¿Qué significan `async` y `await`?
+## 3. Modelo de Datos (`db.json`)
 
-Las peticiones HTTP toman tiempo en responder (son **asíncronas**). `async` y `await` son palabras clave de JavaScript que permiten escribir código asíncrono basado en **Promesas** de forma limpia y fácil de leer, como si fuera código síncrono.
+El servidor local expone seis colecciones principales en `http://localhost:3000`:
 
-- **`async`**: Se coloca antes de declarar una función (`async function ...`). Indica que la función es asíncrona y que **siempre devolverá una Promesa**. Además, habilita el uso de `await` dentro de ella.
-- **`await`**: Se coloca delante de una operación que devuelve una Promesa (como `fetch(...)`, `res.json()` o `axios.get(...)`). **Pausa la ejecución** de esa función hasta que la Promesa se resuelva y devuelve directamente el resultado (sin bloquear el resto de la aplicación).
-
-> **Tip:** Siempre envuelve el código con `async/await` dentro de un bloque `try { ... } catch (error) { ... }` para capturar errores de red o respuestas fallidas.
-
----
-
-## 6. Comparativa rápida
-
-| Característica | HTTP (Protocolo) | RESTful (Arquitectura) | Fetch (API nativa) | Axios (Librería) |
-| :--- | :--- | :--- | :--- | :--- |
-| **Qué es** | Protocolo de red | Estilo de diseño de APIs | API de JS para peticiones | Cliente HTTP externo |
-| **Instalación** | N/A | N/A | No requiere | `npm install axios` o CDN |
-| **Parseo JSON** | Texto plano / binario | Usa JSON por convención | Manual (`await res.json()`) | Automático (`res.data`) |
-| **Error en 404/500** | Devuelve código HTTP | Devuelve código HTTP | No lanza error (revisar `res.ok`) | Lanza error (`catch`) |
-| **Interceptores** | No aplica | No aplica | No nativo | Sí |
+| Colección | Endpoint | Campos principales |
+| :--- | :--- | :--- |
+| **`programas`** | `/programas` | `id`, `nombre`, `codigo`, `nivel`, `duracion` (meses), `estado` |
+| **`aprendices`** | `/aprendices` | `id`, `documento`, `nombres`, `apellidos`, `correo`, `telefono`, `fechaNacimiento`, `ciudad`, `estado` (`"Activo"` / `"Inactivo"`) |
+| **`instructores`** | `/instructores` | `id`, `documento`, `nombres`, `apellidos`, `correo`, `especialidad`, `estado` |
+| **`cursos`** | `/cursos` | `id`, `nombre`, `descripcion`, `horas`, `instructorId`, `estado` |
+| **`matriculas`** | `/matriculas` | `id`, `aprendizId`, `cursoId`, `fechaMatricula`, `estado` |
+| **`calificaciones`** | `/calificaciones` | `id`, `matriculaId`, `nota`, `observacion`, `fecha` |
 
 ---
 
-## 7. Cómo funciona cada parte de este proyecto
+## 4. Módulos y Funcionalidades Implementadas
 
-El proyecto está dividido en dos carpetas principales:
+### 4.1 Gestión y Registro de Aprendices
+- **Consulta (`GET /aprendices`):** Lista los aprendices en una tabla mostrando documento, nombre completo, ciudad, estado actual (con badge visual verde/rojo) y acciones por fila.
+- **Registro (`POST /aprendices`):** Formulario completo con validación previa en cliente que consulta los registros existentes para impedir el envío de un número de documento duplicado.
+- **Actualización de estado (`PATCH /aprendices/:id`):** Botón por fila que alterna el estado del aprendiz entre `"Activo"` e `"Inactivo"`.
+- **Eliminación (`DELETE /aprendices/:id`):** Botón por fila con cuadro de confirmación previo (`confirm`) antes de eliminar el registro en `db.json`.
 
-### `server/` (Backend simulado con `json-server`)
-- **`server/package.json`**: Define `json-server` como dependencia de desarrollo.
-- **`server/db.json`**: Actúa como base de datos en formato JSON con dos recursos: `programas` y `aprendices`.
-- Al iniciar `json-server`, expone automáticamente una API RESTful en `http://localhost:3000` con soporte para `GET`, `POST`, `PUT`, `PATCH` y `DELETE`.
+### 4.2 Oferta Académica
+- **Programas (`GET /programas`):** Muestra código, nombre, nivel de formación y duración en meses.
+- **Cursos (`GET /cursos` + `GET /instructores`):** Muestra nombre, descripción, intensidad horaria en horas y el nombre del instructor asignado cruzando `instructorId`.
 
-### `front-end/` (Cliente web)
-- **`front-end/index.html`**: Estructura de la interfaz (tabla de aprendices, barra de búsqueda y modal de formulario).
-- **`front-end/styles.css`**: Estilos visuales de la tabla, botones, alertas y modal.
-- **`front-end/app.js`**: Lógica del cliente que se comunica con `http://localhost:3000/aprendices/` usando `fetch`:
-  - Consulta la lista de aprendices (`GET`).
-  - Crea nuevos registros (`POST`).
-  - Edita registros existentes (`PUT`).
-  - Elimina registros (`DELETE`).
+### 4.3 Proceso de Matrícula
+- **Registro (`POST /matriculas`):** Formulario con listas desplegables (`<select>`) alimentadas dinámicamente desde `/aprendices` y `/cursos` para asociar un aprendiz a un curso con fecha automática.
 
-### Cómo ejecutar el proyecto
-1. Inicia el servidor en la carpeta `server/`:
+### 4.4 Historial de Notas
+- **Consulta (`GET /calificaciones`):** Cruza calificaciones con matrículas, aprendices y cursos para mostrar aprendiz, curso, nota, observación y fecha.
+- **Resaltado visual:** Las calificaciones inferiores a `3.0` se destacan automáticamente con fondo y texto en color rojo.
+
+### 4.5 Manejo de Protocolo HTTP y Prueba `404 Not Found`
+- **Banner dinámico de estado:** Muestra en la parte superior el código HTTP devuelto por el servidor en cada operación (`200 OK`, `201 Created`, `404 Not Found` o error de red).
+- **Prueba controlada de error 404:** Botón **Probar error 404 (ID inexistente)** en el panel de control que ejecuta `GET /aprendices/999999`, captura la respuesta `404 Not Found` y muestra una alerta amigable sin bloquear la aplicación.
+
+---
+
+## 5. Requisitos Previos
+
+- **Node.js** (versión 18 o superior recomendada).
+- **Visual Studio Code** con la extensión **Live Server** instalada.
+
+---
+
+## 6. Instalación y Ejecución Paso a Paso
+
+1. **Clonar o descargar el repositorio** y abrir la carpeta raíz en Visual Studio Code.
+2. **Instalar dependencias** (si no existe la carpeta `node_modules`):
    ```bash
-   cd server
+   npm install
+   ```
+3. **Iniciar el servidor REST en primer plano** apuntando a `db.json` en el puerto `3000`:
+   ```bash
    npx json-server db.json --port 3000
    ```
-2. Abre `front-end/index.html` en tu navegador (o usa una extensión como Live Server).
-
----
-
-## 8. Ejemplos prácticos: GET, POST y PUT
-
-Todos los ejemplos apuntan al endpoint de este proyecto: `http://localhost:3000/aprendices`.
-
-### A. Petición GET (Consultar datos)
-
-#### Con Fetch
-```javascript
-async function obtenerAprendices() {
-  try {
-    const res = await fetch("http://localhost:3000/aprendices");
-    if (!res.ok) throw new Error(`Error HTTP: ${res.status}`);
-    const data = await res.json();
-    console.log("Aprendices:", data);
-  } catch (error) {
-    console.error("Error al consultar:", error);
-  }
-}
-```
-
-#### Con Axios
-```javascript
-async function obtenerAprendices() {
-  try {
-    const res = await axios.get("http://localhost:3000/aprendices");
-    console.log("Aprendices:", res.data);
-  } catch (error) {
-    console.error("Error al consultar:", error.response?.status || error.message);
-  }
-}
-```
-
----
-
-### B. Petición POST (Crear un nuevo registro)
-
-#### Con Fetch
-```javascript
-async function crearAprendiz() {
-  const nuevoAprendiz = {
-    documento: "1009998887",
-    nombres: "María Camila",
-    apellidos: "Gómez Díaz",
-    correo: "maria.gomez@example.com",
-    telefono: "3005554433",
-    fechaNacimiento: "2004-03-10",
-    ciudad: "Neiva",
-    estado: "Activo"
-  };
-
-  try {
-    const res = await fetch("http://localhost:3000/aprendices", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(nuevoAprendiz)
-    });
-
-    if (!res.ok) throw new Error(`Error HTTP: ${res.status}`);
-    const creado = await res.json();
-    console.log("Aprendiz creado:", creado);
-  } catch (error) {
-    console.error("Error al crear:", error);
-  }
-}
-```
-
-#### Con Axios
-```javascript
-async function crearAprendiz() {
-  const nuevoAprendiz = {
-    documento: "1009998887",
-    nombres: "María Camila",
-    apellidos: "Gómez Díaz",
-    correo: "maria.gomez@example.com",
-    telefono: "3005554433",
-    fechaNacimiento: "2004-03-10",
-    ciudad: "Neiva",
-    estado: "Activo"
-  };
-
-  try {
-    const res = await axios.post("http://localhost:3000/aprendices", nuevoAprendiz);
-    console.log("Aprendiz creado:", res.data);
-  } catch (error) {
-    console.error("Error al crear:", error.response?.status || error.message);
-  }
-}
-```
-
----
-
-### C. Petición PUT (Actualizar un registro existente)
-
-> **Nota:** `PUT` reemplaza el recurso completo en el ID indicado (por ejemplo, `/aprendices/1`).
-
-#### Con Fetch
-```javascript
-async function actualizarAprendiz(id) {
-  const datosActualizados = {
-    documento: "1001234567",
-    nombres: "Juan David",
-    apellidos: "Pérez López",
-    correo: "juan.perez.nuevo@example.com",
-    telefono: "3001234567",
-    fechaNacimiento: "2003-05-15",
-    ciudad: "Bogotá",
-    estado: "Activo"
-  };
-
-  try {
-    const res = await fetch(`http://localhost:3000/aprendices/${id}`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(datosActualizados)
-    });
-
-    if (!res.ok) throw new Error(`Error HTTP: ${res.status}`);
-    const actualizado = await res.json();
-    console.log("Aprendiz actualizado:", actualizado);
-  } catch (error) {
-    console.error("Error al actualizar:", error);
-  }
-}
-```
-
-#### Con Axios
-```javascript
-async function actualizarAprendiz(id) {
-  const datosActualizados = {
-    documento: "1001234567",
-    nombres: "Juan David",
-    apellidos: "Pérez López",
-    correo: "juan.perez.nuevo@example.com",
-    telefono: "3001234567",
-    fechaNacimiento: "2003-05-15",
-    ciudad: "Bogotá",
-    estado: "Activo"
-  };
-
-  try {
-    const res = await axios.put(`http://localhost:3000/aprendices/${id}`, datosActualizados);
-    console.log("Aprendiz actualizado:", res.data);
-  } catch (error) {
-    console.error("Error al actualizar:", error.response?.status || error.message);
-  }
-}
-```
+   > Mantén esta terminal abierta para monitorear en vivo cada petición (`GET`, `POST`, `PATCH`, `DELETE` y `404`).
+4. **Abrir la interfaz web:**
+   - Haz clic derecho sobre `front-end/index.html` en VS Code.
+   - Selecciona **Open with Live Server** (es necesario usar Live Server porque `app.js` se carga como módulo ES con `type="module"`).
+5. **Verificar persistencia:**
+   - Realiza un registro, cambio de estado o eliminación desde el navegador y comprueba tanto los logs en la terminal de `json-server` como los cambios guardados en `db.json`.
