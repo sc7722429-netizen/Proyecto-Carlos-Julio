@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión Académica - Cliente REST</title>
+  <!-- Hoja de estilos separada (Capa de Presentación) -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Encabezado principal -->
+  <header class="encabezado">
+    <div class="contenedor">
+      <h1>Sistema de Gestión Académica</h1>
+      <p>Cliente web conectado a API REST local (<code>http://localhost:3000</code>)</p>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <!-- Zona de retroalimentación visual para códigos HTTP (200, 201, 404, etc.) -->
+    <section id="zona-alerta" class="alerta oculto" role="status" aria-live="polite">
+      <span id="alerta-codigo" class="alerta-codigo"></span>
+      <span id="alerta-mensaje"></span>
+    </section>
+
+    <!-- Barra rápida de acciones y prueba controlada de error 404 -->
+    <section class="tarjeta barra-acciones">
+      <div>
+        <h2>Panel de Control</h2>
+        <p class="texto-suave">Verifica la comunicación en vivo con <code>json-server</code> y revisa la consola del servidor.</p>
+      </div>
+      <div class="botones-panel">
+        <button type="button" id="btn-recargar" class="btn btn-secundario">Recargar todos los datos</button>
+        <button type="button" id="btn-probar-404" class="btn btn-advertencia">Probar error 404 (ID inexistente)</button>
+      </div>
+    </section>
+
+    <!-- MÓDULO 1 y 2: Gestión y Registro de Aprendices (GET, POST, PATCH, DELETE) -->
+    <section class="tarjeta">
+      <h2>1. Gestión de Aprendices</h2>
+
+      <!-- Formulario de registro (POST con validación de documento único) -->
+      <form id="form-aprendiz" class="formulario-grid">
+        <div class="campo">
+          <label for="documento">Documento *</label>
+          <input type="text" id="documento" name="documento" placeholder="Ej: 1004567890" required />
+        </div>
+        <div class="campo">
+          <label for="nombres">Nombres *</label>
+          <input type="text" id="nombres" name="nombres" placeholder="Ej: Laura Sofía" required />
+        </div>
+        <div class="campo">
+          <label for="apellidos">Apellidos *</label>
+          <input type="text" id="apellidos" name="apellidos" placeholder="Ej: Castro Cerón" required />
+        </div>
+        <div class="campo">
+          <label for="correo">Correo electrónico *</label>
+          <input type="email" id="correo" name="correo" placeholder="correo@example.com" required />
+        </div>
+        <div class="campo">
+          <label for="telefono">Teléfono *</label>
+          <input type="tel" id="telefono" name="telefono" placeholder="Ej: 3001112233" required />
+        </div>
+        <div class="campo">
+          <label for="fechaNacimiento">Fecha de nacimiento *</label>
+          <input type="date" id="fechaNacimiento" name="fechaNacimiento" required />
+        </div>
+        <div class="campo">
+          <label for="ciudad">Ciudad *</label>
+          <input type="text" id="ciudad" name="ciudad" placeholder="Ej: Neiva" required />
+        </div>
+        <div class="campo campo-boton">
+          <button type="submit" class="btn btn-primario">Registrar Aprendiz (POST)</button>
+        </div>
+      </form>
+
+      <!-- Tabla de aprendices registrados (GET, PATCH, DELETE) -->
+      <div class="tabla-contenedor">
+        <table>
+          <thead>
+            <tr>
+              <th>Documento</th>
+              <th>Nombre completo</th>
+              <th>Ciudad</th>
+              <th>Estado actual</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-aprendices">
+            <tr>
+              <td colspan="5" class="texto-centro">Cargando aprendices...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- MÓDULO 3: Oferta Académica (GET a programas y cursos) -->
+    <section class="tarjeta">
+      <h2>2. Oferta Académica</h2>
+      <div class="grid-dos-columnas">
+        <div>
+          <h3>Programas de Formación</h3>
+          <div class="tabla-contenedor">
+            <table>
+              <thead>
+                <tr>
+                  <th>Código</th>
+                  <th>Programa</th>
+                  <th>Nivel</th>
+                  <th>Duración</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-programas">
+                <tr>
+                  <td colspan="4" class="texto-centro">Cargando programas...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h3>Cursos Disponibles</h3>
+          <div class="tabla-contenedor">
+            <table>
+              <thead>
+                <tr>
+                  <th>Curso</th>
+                  <th>Descripción</th>
+                  <th>Intensidad</th>
+                  <th>Instructor</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-cursos">
+                <tr>
+                  <td colspan="4" class="texto-centro">Cargando cursos...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÓDULO 4: Proceso de Matrícula (POST con selects dinámicos) -->
+    <section class="tarjeta">
+      <h2>3. Proceso de Matrícula</h2>
+      <form id="form-matricula" class="formulario-grid">
+        <div class="campo">
+          <label for="select-aprendiz">Aprendiz *</label>
+          <select id="select-aprendiz" required>
+            <option value="">Seleccione un aprendiz...</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="select-curso">Curso *</label>
+          <select id="select-curso" required>
+            <option value="">Seleccione un curso...</option>
+          </select>
+        </div>
+        <div class="campo campo-boton">
+          <button type="submit" class="btn btn-primario">Registrar Matrícula (POST)</button>
+        </div>
+      </form>
+
+      <div class="tabla-contenedor">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Aprendiz</th>
+              <th>Curso</th>
+              <th>Fecha</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-matriculas">
+            <tr>
+              <td colspan="5" class="texto-centro">Cargando matrículas...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- MÓDULO 5: Historial de Notas (GET resaltando notas inferiores a 3.0) -->
+    <section class="tarjeta">
+      <h2>4. Historial de Notas</h2>
+      <p class="texto-suave">Las calificaciones inferiores a <strong>3.0</strong> se resaltan automáticamente.</p>
+      <div class="tabla-contenedor">
+        <table>
+          <thead>
+            <tr>
+              <th>Aprendiz</th>
+              <th>Curso</th>
+              <th>Nota</th>
+              <th>Observación</th>
+              <th>Fecha</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-calificaciones">
+            <tr>
+              <td colspan="5" class="texto-centro">Cargando calificaciones...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Capa de lógica de interfaz (importa api.js como módulo ES) -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>

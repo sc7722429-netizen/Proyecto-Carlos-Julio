@@ -1,0 +1,307 @@
+/* ==========================================================================
+   Capa de Presentación (styles.css)
+   Estilos generales, tarjetas, tablas, badges de estado y alertas HTTP
+   ========================================================================== */
+
+:root {
+  --color-primario: #1d4ed8;
+  --color-primario-oscuro: #1e40af;
+  --color-fondo: #f3f4f6;
+  --color-superficie: #ffffff;
+  --color-texto: #1f2937;
+  --color-suave: #6b7280;
+  --color-borde: #e5e7eb;
+
+  --verde-fondo: #dcfce7;
+  --verde-texto: #166534;
+  --rojo-fondo: #fee2e2;
+  --rojo-texto: #991b1b;
+  --ambar-fondo: #fef3c7;
+  --ambar-texto: #92400e;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--color-fondo);
+  color: var(--color-texto);
+  line-height: 1.5;
+  padding-bottom: 3rem;
+}
+
+.contenedor {
+  width: min(1120px, 92%);
+  margin: 0 auto;
+}
+
+/* Encabezado */
+.encabezado {
+  background-color: #0f172a;
+  color: #ffffff;
+  padding: 1.5rem 0;
+  margin-bottom: 1.5rem;
+}
+
+.encabezado h1 {
+  font-size: 1.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.encabezado code {
+  background-color: rgba(255, 255, 255, 0.15);
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+}
+
+/* Tarjetas */
+.tarjeta {
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: 10px;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.tarjeta h2 {
+  font-size: 1.2rem;
+  margin-bottom: 0.9rem;
+  color: #0f172a;
+}
+
+.tarjeta h3 {
+  font-size: 1rem;
+  margin-bottom: 0.6rem;
+  color: #334155;
+}
+
+.texto-suave {
+  color: var(--color-suave);
+  font-size: 0.92rem;
+  margin-bottom: 0.75rem;
+}
+
+.texto-centro {
+  text-align: center;
+  color: var(--color-suave);
+}
+
+/* Panel superior */
+.barra-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.botones-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+/* Zona de alertas HTTP */
+.alerta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 1.25rem;
+  font-weight: 500;
+  border: 1px solid transparent;
+}
+
+.alerta.oculto {
+  display: none;
+}
+
+.alerta-codigo {
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+
+.alerta.exito {
+  background-color: var(--verde-fondo);
+  color: var(--verde-texto);
+  border-color: #86efac;
+}
+
+.alerta.exito .alerta-codigo {
+  background-color: #bbf7d0;
+}
+
+.alerta.error {
+  background-color: var(--rojo-fondo);
+  color: var(--rojo-texto);
+  border-color: #fca5a5;
+}
+
+.alerta.error .alerta-codigo {
+  background-color: #fecaca;
+}
+
+.alerta.advertencia {
+  background-color: var(--ambar-fondo);
+  color: var(--ambar-texto);
+  border-color: #fcd34d;
+}
+
+.alerta.advertencia .alerta-codigo {
+  background-color: #fde68a;
+}
+
+/* Formularios */
+.formulario-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
+  align-items: end;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.campo label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.campo input,
+.campo select {
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  background-color: #ffffff;
+}
+
+.campo input:focus,
+.campo select:focus {
+  outline: 2px solid #93c5fd;
+  border-color: var(--color-primario);
+}
+
+/* Botones */
+.btn {
+  padding: 0.55rem 0.95rem;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.btn:hover {
+  opacity: 0.9;
+}
+
+.btn-primario {
+  background-color: var(--color-primario);
+  color: #ffffff;
+}
+
+.btn-secundario {
+  background-color: #475569;
+  color: #ffffff;
+}
+
+.btn-advertencia {
+  background-color: #d97706;
+  color: #ffffff;
+}
+
+.btn-estado {
+  background-color: #0284c7;
+  color: #ffffff;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.8rem;
+}
+
+.btn-eliminar {
+  background-color: #dc2626;
+  color: #ffffff;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.8rem;
+}
+
+/* Tablas */
+.grid-dos-columnas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 1.25rem;
+}
+
+.tabla-contenedor {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--color-borde);
+}
+
+th {
+  background-color: #f8fafc;
+  font-weight: 600;
+  color: #334155;
+}
+
+.acciones-celda {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+/* Badges de estado */
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.badge-activo {
+  background-color: var(--verde-fondo);
+  color: var(--verde-texto);
+}
+
+.badge-inactivo {
+  background-color: var(--rojo-fondo);
+  color: var(--rojo-texto);
+}
+
+/* Resaltado visual para calificaciones inferiores a 3.0 */
+.nota-baja {
+  background-color: #fef2f2;
+  color: #991b1b;
+  font-weight: 600;
+}
+
+.valor-nota-baja {
+  color: #dc2626;
+  font-weight: 700;
+}
