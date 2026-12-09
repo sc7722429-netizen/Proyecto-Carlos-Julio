@@ -237,6 +237,16 @@ body {
   outline: none;
 }
 
+.nav-secciones a.activo {
+  background-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32);
+}
+
+.modulo-seccion[hidden] {
+  display: none !important;
+}
+
 /* --------------------------------------------------------------------------
    Zona de alertas HTTP y KPIs
    -------------------------------------------------------------------------- */

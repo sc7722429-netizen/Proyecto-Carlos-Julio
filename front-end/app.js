@@ -44,6 +44,8 @@ const btnRecargar = document.getElementById("btn-recargar");
 const btnProbar404 = document.getElementById("btn-probar-404");
 const btnTema = document.getElementById("btn-tema");
 const iconoTema = document.getElementById("icono-tema");
+const modulos = Array.from(document.querySelectorAll(".modulo-seccion"));
+const enlacesNavegacion = Array.from(document.querySelectorAll(".nav-secciones a"));
 
 const modalConfirmacion = document.getElementById("modal-confirmacion");
 const modalDescripcion = document.getElementById("modal-descripcion");
@@ -83,6 +85,29 @@ function inicializarTema() {
     establecerTema(temaActual === "oscuro" ? "claro" : "oscuro", true);
   });
 }
+
+function mostrarModuloActivo() {
+  const idSolicitado = window.location.hash.slice(1);
+  const moduloActivo = modulos.find((modulo) => modulo.id === idSolicitado) || modulos[0];
+
+  if (!moduloActivo) return;
+
+  modulos.forEach((modulo) => {
+    modulo.hidden = modulo !== moduloActivo;
+  });
+
+  enlacesNavegacion.forEach((enlace) => {
+    const estaActivo = enlace.hash === `#${moduloActivo.id}`;
+    enlace.classList.toggle("activo", estaActivo);
+    if (estaActivo) {
+      enlace.setAttribute("aria-current", "page");
+    } else {
+      enlace.removeAttribute("aria-current");
+    }
+  });
+}
+
+window.addEventListener("hashchange", mostrarModuloActivo);
 
 // Expresiones regulares para validación de campos
 const REGEX_SOLO_DIGITOS = /^\d+$/;
@@ -997,6 +1022,7 @@ btnProbar404.addEventListener("click", async () => {
 
 // Iniciar aplicación al cargar el documento
 document.addEventListener("DOMContentLoaded", () => {
+  mostrarModuloActivo();
   inicializarTema();
 
   const fechaInput = document.getElementById("fechaNacimiento");

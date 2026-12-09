@@ -35,7 +35,7 @@
     </div>
 
     <nav class="contenedor nav-secciones" aria-label="Navegación de módulos">
-      <a href="#modulo-aprendices">Aprendices</a>
+      <a href="#modulo-aprendices" aria-current="page">Aprendices</a>
       <a href="#modulo-oferta">Oferta Académica</a>
       <a href="#modulo-matriculas">Matrículas</a>
       <a href="#modulo-notas">Calificaciones</a>
@@ -88,7 +88,7 @@
     </section>
 
     <!-- MÓDULO 1: Gestión y Registro de Aprendices (GET, POST, PATCH, DELETE) -->
-    <section id="modulo-aprendices" class="tarjeta">
+    <section id="modulo-aprendices" class="tarjeta modulo-seccion">
       <div class="tarjeta-encabezado">
         <div>
           <h2>1. Gestión de Aprendices</h2>
@@ -242,7 +242,7 @@
     </section>
 
     <!-- MÓDULO 2: Oferta Académica (GET a programas y cursos) -->
-    <section id="modulo-oferta" class="tarjeta">
+    <section id="modulo-oferta" class="tarjeta modulo-seccion" hidden>
       <h2>2. Oferta Académica</h2>
       <p class="texto-suave">Consulta los programas de formación y cursos disponibles con su duración e intensidad horaria.</p>
 
@@ -290,7 +290,7 @@
     </section>
 
     <!-- MÓDULO 3: Proceso de Matrícula (POST con selects dinámicos) -->
-    <section id="modulo-matriculas" class="tarjeta">
+    <section id="modulo-matriculas" class="tarjeta modulo-seccion" hidden>
       <h2>3. Proceso de Matrícula</h2>
       <p class="texto-suave">Asocia un aprendiz activo a un curso disponible mediante listas desplegables dinámicas.</p>
 
@@ -343,7 +343,7 @@
     </section>
 
     <!-- MÓDULO 4: Historial de Notas (GET resaltando notas inferiores a 3.0) -->
-    <section id="modulo-notas" class="tarjeta">
+    <section id="modulo-notas" class="tarjeta modulo-seccion" hidden>
       <h2>4. Historial de Notas</h2>
       <p class="texto-suave">Las calificaciones inferiores a <strong>3.0</strong> se resaltan visualmente para seguimiento académico.</p>
       <div class="tabla-contenedor">

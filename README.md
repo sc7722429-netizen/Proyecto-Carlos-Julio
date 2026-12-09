@@ -101,6 +101,7 @@ El proyecto separa la vista, el comportamiento de la interfaz y las peticiones H
 
 ### `front-end/` (Cliente web)
 - `index.html` define los módulos y formularios.
+- La navegación superior muestra un módulo a la vez y permite cambiar entre las cuatro secciones.
 - `styles.css` contiene la presentación adaptable a móviles y los paneles desplegables.
 - `app.js` gestiona la interfaz, validaciones y mensajes HTTP.
 - `api.js` concentra las peticiones `fetch` y no manipula el DOM.
