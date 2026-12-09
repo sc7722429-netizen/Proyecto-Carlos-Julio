@@ -42,6 +42,8 @@ const filtroAprendices = document.getElementById("filtro-aprendices");
 
 const btnRecargar = document.getElementById("btn-recargar");
 const btnProbar404 = document.getElementById("btn-probar-404");
+const btnTema = document.getElementById("btn-tema");
+const iconoTema = document.getElementById("icono-tema");
 
 const modalConfirmacion = document.getElementById("modal-confirmacion");
 const modalDescripcion = document.getElementById("modal-descripcion");
@@ -56,6 +58,31 @@ let cacheCursos = [];
 let cacheMatriculas = [];
 let cacheCalificaciones = [];
 let idAprendizAEliminar = null;
+
+function establecerTema(tema, guardar = false) {
+  const esOscuro = tema === "oscuro";
+  const etiqueta = esOscuro ? "Cambiar a tema claro" : "Cambiar a tema oscuro";
+
+  document.documentElement.dataset.tema = esOscuro ? "oscuro" : "claro";
+  btnTema.setAttribute("aria-label", etiqueta);
+  btnTema.setAttribute("title", etiqueta);
+  btnTema.setAttribute("aria-pressed", String(esOscuro));
+  iconoTema.textContent = esOscuro ? "☀" : "☾";
+
+  if (guardar) {
+    localStorage.setItem("tema-gestion-academica", esOscuro ? "oscuro" : "claro");
+  }
+}
+
+function inicializarTema() {
+  const temaGuardado = localStorage.getItem("tema-gestion-academica");
+  establecerTema(temaGuardado === "oscuro" ? "oscuro" : "claro");
+
+  btnTema.addEventListener("click", () => {
+    const temaActual = document.documentElement.dataset.tema;
+    establecerTema(temaActual === "oscuro" ? "claro" : "oscuro", true);
+  });
+}
 
 // Expresiones regulares para validación de campos
 const REGEX_SOLO_DIGITOS = /^\d+$/;
@@ -970,6 +997,8 @@ btnProbar404.addEventListener("click", async () => {
 
 // Iniciar aplicación al cargar el documento
 document.addEventListener("DOMContentLoaded", () => {
+  inicializarTema();
+
   const fechaInput = document.getElementById("fechaNacimiento");
   if (fechaInput) {
     fechaInput.max = new Date().toISOString().split("T")[0];

@@ -17,9 +17,20 @@
         <h1>Sistema de Gestión Académica</h1>
         <p>Cliente web desacoplado conectado a <code>http://localhost:3000</code></p>
       </div>
-      <div class="estado-servidor" id="estado-servidor" aria-live="polite">
-        <span class="punto-estado"></span>
-        <span id="texto-estado-servidor">Conectando...</span>
+      <div class="encabezado-controles">
+        <div class="estado-servidor" id="estado-servidor" aria-live="polite">
+          <span class="punto-estado"></span>
+          <span id="texto-estado-servidor">Conectando...</span>
+        </div>
+        <button
+          type="button"
+          id="btn-tema"
+          class="btn-tema"
+          aria-label="Cambiar a tema oscuro"
+          title="Cambiar a tema oscuro"
+          aria-pressed="false">
+          <span id="icono-tema" aria-hidden="true">☾</span>
+        </button>
       </div>
     </div>
 
