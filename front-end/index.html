@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión Académica - Cliente REST</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231e3a8a'/><text x='50' y='68' font-size='55' text-anchor='middle' fill='white'>GA</text></svg>" />
+  <!-- Hoja de estilos separada (Capa de Presentación) -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Encabezado principal -->
+  <header class="encabezado">
+    <div class="contenedor encabezado-contenido">
+      <div class="encabezado-texto">
+        <span class="etiqueta-api">API REST · json-server</span>
+        <h1>Sistema de Gestión Académica</h1>
+        <p>Cliente web desacoplado conectado a <code>http://localhost:3000</code></p>
+      </div>
+      <div class="estado-servidor" id="estado-servidor" aria-live="polite">
+        <span class="punto-estado"></span>
+        <span id="texto-estado-servidor">Conectando...</span>
+      </div>
+    </div>
+
+    <nav class="contenedor nav-secciones" aria-label="Navegación de módulos">
+      <a href="#modulo-aprendices">Aprendices</a>
+      <a href="#modulo-oferta">Oferta Académica</a>
+      <a href="#modulo-matriculas">Matrículas</a>
+      <a href="#modulo-notas">Calificaciones</a>
+    </nav>
+  </header>
+
+  <main class="contenedor">
+    <!-- Zona fija/visible de retroalimentación visual para códigos HTTP -->
+    <section id="zona-alerta" class="alerta oculto" role="status" aria-live="polite">
+      <span id="alerta-codigo" class="alerta-codigo"></span>
+      <span id="alerta-mensaje" class="alerta-mensaje"></span>
+    </section>
+
+    <!-- Resumen general de colecciones -->
+    <section class="resumen-grid" aria-label="Resumen académico">
+      <article class="resumen-card">
+        <span class="resumen-label">Aprendices activos</span>
+        <strong class="resumen-valor" id="kpi-aprendices">0 / 0</strong>
+      </article>
+      <article class="resumen-card">
+        <span class="resumen-label">Programas y cursos</span>
+        <strong class="resumen-valor" id="kpi-oferta">0 / 0</strong>
+      </article>
+      <article class="resumen-card">
+        <span class="resumen-label">Matrículas registradas</span>
+        <strong class="resumen-valor" id="kpi-matriculas">0</strong>
+      </article>
+      <article class="resumen-card resumen-card-alerta">
+        <span class="resumen-label">Notas menores a 3.0</span>
+        <strong class="resumen-valor" id="kpi-notas-bajas">0</strong>
+      </article>
+    </section>
+
+    <!-- Barra de control y prueba controlada de error 404 -->
+    <section class="tarjeta barra-acciones">
+      <div class="barra-info">
+        <h2>Panel de Control y Protocolo HTTP</h2>
+        <p class="texto-suave">
+          Monitorea las respuestas del servidor (<code>200 OK</code>, <code>201 Created</code>, <code>404 Not Found</code>) en la interfaz y en la consola de <code>json-server</code>.
+        </p>
+      </div>
+      <div class="botones-panel">
+        <button type="button" id="btn-recargar" class="btn btn-secundario">
+          Recargar datos (GET)
+        </button>
+        <button type="button" id="btn-probar-404" class="btn btn-advertencia">
+          Probar error 404 (ID inexistente)
+        </button>
+      </div>
+    </section>
+
+    <!-- MÓDULO 1: Gestión y Registro de Aprendices (GET, POST, PATCH, DELETE) -->
+    <section id="modulo-aprendices" class="tarjeta">
+      <div class="tarjeta-encabezado">
+        <div>
+          <h2>1. Gestión de Aprendices</h2>
+          <p class="texto-suave">Registra nuevos aprendices validando campos y documento único, alterna su estado o elimina registros.</p>
+        </div>
+      </div>
+
+      <details class="panel-desplegable">
+        <summary>
+          <span class="texto-panel-cerrado">Registrar un aprendiz</span>
+          <span class="texto-panel-abierto">Cerrar registro de aprendiz</span>
+        </summary>
+        <form id="form-aprendiz" class="formulario-grid" novalidate>
+        <div class="campo">
+          <label for="documento">Documento <span class="req">*</span></label>
+          <input
+            type="text"
+            id="documento"
+            name="documento"
+            inputmode="numeric"
+            maxlength="15"
+            placeholder="Ej: 1004567890"
+            aria-describedby="error-documento"
+            required
+          />
+          <span class="campo-error" id="error-documento" aria-live="polite"></span>
+        </div>
+
+        <div class="campo">
+          <label for="nombres">Nombres <span class="req">*</span></label>
+          <input
+            type="text"
+            id="nombres"
+            name="nombres"
+            maxlength="60"
+            placeholder="Ej: Laura Sofía"
+            aria-describedby="error-nombres"
+            required
+          />
+          <span class="campo-error" id="error-nombres" aria-live="polite"></span>
+        </div>
+
+        <div class="campo">
+          <label for="apellidos">Apellidos <span class="req">*</span></label>
+          <input
+            type="text"
+            id="apellidos"
+            name="apellidos"
+            maxlength="60"
+            placeholder="Ej: Castro Cerón"
+            aria-describedby="error-apellidos"
+            required
+          />
+          <span class="campo-error" id="error-apellidos" aria-live="polite"></span>
+        </div>
+
+        <div class="campo">
+          <label for="correo">Correo electrónico <span class="req">*</span></label>
+          <input
+            type="email"
+            id="correo"
+            name="correo"
+            maxlength="100"
+            placeholder="correo@example.com"
+            aria-describedby="error-correo"
+            required
+          />
+          <span class="campo-error" id="error-correo" aria-live="polite"></span>
+        </div>
+
+        <div class="campo">
+          <label for="telefono">Teléfono <span class="req">*</span></label>
+          <input
+            type="tel"
+            id="telefono"
+            name="telefono"
+            inputmode="tel"
+            maxlength="15"
+            placeholder="Ej: 3001112233"
+            aria-describedby="error-telefono"
+            required
+          />
+          <span class="campo-error" id="error-telefono" aria-live="polite"></span>
+        </div>
+
+        <div class="campo">
+          <label for="fechaNacimiento">Fecha de nacimiento <span class="req">*</span></label>
+          <input
+            type="date"
+            id="fechaNacimiento"
+            name="fechaNacimiento"
+            aria-describedby="error-fechaNacimiento"
+            required
+          />
+          <span class="campo-error" id="error-fechaNacimiento" aria-live="polite"></span>
+        </div>
+
+        <div class="campo">
+          <label for="ciudad">Ciudad <span class="req">*</span></label>
+          <input
+            type="text"
+            id="ciudad"
+            name="ciudad"
+            maxlength="50"
+            placeholder="Ej: Neiva"
+            aria-describedby="error-ciudad"
+            required
+          />
+          <span class="campo-error" id="error-ciudad" aria-live="polite"></span>
+        </div>
+
+        <div class="campo campo-boton">
+          <button type="submit" class="btn btn-primario btn-bloque">
+            Registrar Aprendiz (POST)
+          </button>
+        </div>
+        </form>
+      </details>
+
+      <!-- Filtro de búsqueda rápido -->
+      <div class="barra-filtro">
+        <div class="campo campo-busqueda">
+          <label for="filtro-aprendices">Buscar aprendiz</label>
+          <input
+            type="search"
+            id="filtro-aprendices"
+            placeholder="Filtrar por documento, nombre o ciudad..."
+          />
+        </div>
+      </div>
+
+      <!-- Tabla responsiva (en móvil se transforma en tarjetas verticales) -->
+      <div class="tabla-contenedor">
+        <table class="tabla-responsiva">
+          <thead>
+            <tr>
+              <th>Documento</th>
+              <th>Nombre completo</th>
+              <th>Ciudad</th>
+              <th>Estado actual</th>
+              <th>Más información</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-aprendices">
+            <tr>
+              <td colspan="5" class="texto-centro">Cargando aprendices...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- MÓDULO 2: Oferta Académica (GET a programas y cursos) -->
+    <section id="modulo-oferta" class="tarjeta">
+      <h2>2. Oferta Académica</h2>
+      <p class="texto-suave">Consulta los programas de formación y cursos disponibles con su duración e intensidad horaria.</p>
+
+      <div class="oferta-bloques">
+        <div class="sub-bloque">
+          <h3>Programas de Formación</h3>
+          <div class="tabla-contenedor">
+            <table class="tabla-responsiva">
+              <thead>
+                <tr>
+                  <th>Código</th>
+                  <th>Programa</th>
+                  <th>Detalles</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-programas">
+                <tr>
+                  <td colspan="3" class="texto-centro">Cargando programas...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="sub-bloque">
+          <h3>Cursos Disponibles</h3>
+          <div class="tabla-contenedor">
+            <table class="tabla-responsiva">
+              <thead>
+                <tr>
+                  <th>Curso</th>
+                  <th>Intensidad horaria</th>
+                  <th>Detalles</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-cursos">
+                <tr>
+                  <td colspan="3" class="texto-centro">Cargando cursos...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÓDULO 3: Proceso de Matrícula (POST con selects dinámicos) -->
+    <section id="modulo-matriculas" class="tarjeta">
+      <h2>3. Proceso de Matrícula</h2>
+      <p class="texto-suave">Asocia un aprendiz activo a un curso disponible mediante listas desplegables dinámicas.</p>
+
+      <details class="panel-desplegable">
+        <summary>
+          <span class="texto-panel-cerrado">Registrar una matrícula</span>
+          <span class="texto-panel-abierto">Cerrar registro de matrícula</span>
+        </summary>
+        <form id="form-matricula" class="formulario-grid formulario-matricula" novalidate>
+        <div class="campo">
+          <label for="select-aprendiz">Aprendiz <span class="req">*</span></label>
+          <select id="select-aprendiz" name="aprendizId" aria-describedby="error-select-aprendiz" required>
+            <option value="">Seleccione un aprendiz...</option>
+          </select>
+          <span class="campo-error" id="error-select-aprendiz" aria-live="polite"></span>
+        </div>
+
+        <div class="campo">
+          <label for="select-curso">Curso <span class="req">*</span></label>
+          <select id="select-curso" name="cursoId" aria-describedby="error-select-curso" required>
+            <option value="">Seleccione un curso...</option>
+          </select>
+          <span class="campo-error" id="error-select-curso" aria-live="polite"></span>
+        </div>
+
+        <div class="campo campo-boton">
+          <button type="submit" class="btn btn-primario btn-bloque">
+            Registrar Matrícula (POST)
+          </button>
+        </div>
+        </form>
+      </details>
+
+      <div class="tabla-contenedor">
+        <table class="tabla-responsiva">
+          <thead>
+            <tr>
+              <th>Aprendiz</th>
+              <th>Curso</th>
+              <th>Detalles</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-matriculas">
+            <tr>
+              <td colspan="3" class="texto-centro">Cargando matrículas...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- MÓDULO 4: Historial de Notas (GET resaltando notas inferiores a 3.0) -->
+    <section id="modulo-notas" class="tarjeta">
+      <h2>4. Historial de Notas</h2>
+      <p class="texto-suave">Las calificaciones inferiores a <strong>3.0</strong> se resaltan visualmente para seguimiento académico.</p>
+      <div class="tabla-contenedor">
+        <table class="tabla-responsiva">
+          <thead>
+            <tr>
+              <th>Aprendiz</th>
+              <th>Curso</th>
+              <th>Nota</th>
+              <th>Detalles</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-calificaciones">
+            <tr>
+              <td colspan="4" class="texto-centro">Cargando calificaciones...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie-pagina">
+    <div class="contenedor">
+      <p>Aplicación Web Cliente REST · HTML5 + CSS3 + JavaScript ES Modules</p>
+    </div>
+  </footer>
+
+  <!-- Modal accesible de confirmación para eliminar registros -->
+  <div id="modal-confirmacion" class="modal-overlay oculto" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+    <div class="modal-caja">
+      <h3 id="modal-titulo">Confirmar eliminación</h3>
+      <p id="modal-descripcion" class="texto-suave"></p>
+      <div class="modal-acciones">
+        <button type="button" id="btn-modal-cancelar" class="btn btn-secundario">Cancelar</button>
+        <button type="button" id="btn-modal-confirmar" class="btn btn-eliminar-modal">Sí, eliminar (DELETE)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notificación flotante (Toast) para retroalimentación inmediata al hacer scroll -->
+  <div id="toast-contenedor" class="toast-contenedor" aria-live="polite"></div>
+
+  <!-- Capa de lógica de interfaz (importa api.js como módulo ES) -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>
